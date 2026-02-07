@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dyeing ERP Pro - Multi-Company Billing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* ============ HEADER ============ */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .header-title p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .company-selector {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .company-selector:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* ============ NAVIGATION ============ */
+        .nav-tabs {
+            background: white;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            gap: 0;
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--light);
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* ============ CONTAINER ============ */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============ CARDS & LAYOUTS ============ */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 0.5rem;
+        }
+
+        /* ============ FORMS ============ */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* ============ BUTTONS ============ */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30, 64, 175, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 12px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ============ TABLES ============ */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: var(--light);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        /* ============ MODALS ============ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: flex-end;
+        }
+
+        /* ============ PRINT STYLES ============ */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .header, .nav-tabs, .btn-group, .modal, .no-print {
+                display: none !important;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .print-section {
+                page-break-after: always;
+                padding: 20px;
+            }
+        }
+
+        .print-template {
+            background: white;
+            padding: 40px;
+            border: 1px solid #ddd;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+        }
+
+        .print-header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .print-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .print-header p {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .print-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .print-section-title {
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .print-item {
+            display: grid;
+            grid-template-columns: 1fr 3fr 1fr;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 12px;
+        }
+
+        .print-total {
+            text-align: right;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid var(--primary);
+        }
+
+        /* ============ UTILITIES ============ */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-muted { color: var(--text-light); }
+        .font-bold { font-weight: 700; }
+        .font-sm { font-size: 12px; }
+        .hidden { display: none; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 1rem; }
+
+        .company-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .company-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(30, 64, 175, 0.2);
+        }
+
+        .company-card.active {
+            border-color: var(--primary);
+            background: rgba(30, 64, 175, 0.05);
+        }
+
+        .company-name {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text-dark);
+        }
+
+        .company-info {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 0.5rem;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- ============ HEADER ============ -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="logo">📦</div>
+                <div class="header-title">
+                    <h1>Dyeing ERP Pro</h1>
+                    <p>Multi-Company Billing System</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <select class="company-selector" id="companySelect" onchange="switchCompany()">
+                    <option value="">Select Company</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="exportData()">📥 Export</button>
+                <button class="btn btn-secondary btn-sm" onclick="importData()">📤 Import</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ NAVIGATION ============ -->
+    <div class="nav-tabs no-print">
+        <button class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+        <button class="nav-tab" onclick="switchTab('companies')">🏢 Companies</button>
+        <button class="nav-tab" onclick="switchTab('parties')">👥 Parties</button>
+        <button class="nav-tab" onclick="switchTab('stock')">📦 Stock</button>
+        <button class="nav-tab" onclick="switchTab('chalan')">📋 Chalan</button>
+        <button class="nav-tab" onclick="switchTab('billing')">💰 Billing</button>
+        <button class="nav-tab" onclick="switchTab('reports')">📈 Reports</button>
+        <button class="nav-tab" onclick="switchTab('settings')">⚙️ Settings</button>
+    </div>
+
+    <!-- ============ MAIN CONTAINER ============ -->
+    <div class="container">
+
+        <!-- ============ DASHBOARD ============ -->
+        <div id="dashboard" class="content-section active">
+            <div class="card">
+                <div class="card-title">Dashboard Overview</div>
+                <div id="companyNotSelected" class="empty-state">
+                    <p>📦 Please select a company from the header dropdown to get started</p>
+                </div>
+                <div id="dashboardContent" style="display: none;">
+                    <div class="grid">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Total Stock Value</div>
+                            <div class="kpi-value" id="totalStockValue">₹ 0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Today's Billing</div>
+                            <div class="kpi-value" id="todayBilling">₹ 0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Monthly Revenue</div>
+                            <div class="kpi-value" id="monthlyRevenue">₹ 0</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Low Stock Items</div>
+                            <div class="kpi-value" id="lowStockCount">0</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Recent Transactions</div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Reference</th>
+                                        <th>Party</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentTransactions">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">No transactions yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ COMPANIES MANAGEMENT ============ -->
+        <div id="companies" class="content-section">
+            <div class="card">
+                <div class="card-title">
+                    <span>Company Management</span>
+                    <button class="btn btn-primary btn-sm" onclick="openCompanyModal()">➕ Add Company</button>
+                </div>
+                <div id="companiesList"></div>
+            </div>
+        </div>
+
+        <!-- ============ PARTY MANAGEMENT ============ -->
+        <div id="parties" class="content-section">
+            <div class="card">
+                <div class="card-title">
+                    <span>Party Management</span>
+                    <button class="btn btn-primary btn-sm" onclick="openPartyModal()">➕ Add Party</button>
+                </div>
+                <div id="partyWarning" class="empty-state">
+                    <p>Please select a company first</p>
+                </div>
+                <div id="partyContent" style="display: none;">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Party Name</th>
+                                    <th>Contact</th>
+                                    <th>Phone</th>
+                                    <th>GST No</th>
+                                    <th>Type</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="partiesTable">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No parties added</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ STOCK MANAGEMENT ============ -->
+        <div id="stock" class="content-section">
+            <div class="card">
+                <div class="card-title">
+                    <span>Stock Management</span>
+                    <button class="btn btn-primary btn-sm" onclick="openStockModal()">➕ Add Stock</button>
+                </div>
+                <div id="stockWarning" class="empty-state">
+                    <p>Please select a company first</p>
+                </div>
+                <div id="stockContent" style="display: none;">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Shade Name</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Low Stock Level</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockTable">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">No stock items added</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ CHALAN MANAGEMENT ============ -->
+        <div id="chalan" class="content-section">
+            <div class="card">
+                <div class="card-title">
+                    <span>Chalan Management</span>
+                    <button class="btn btn-primary btn-sm" onclick="openChalanModal()">➕ Create Chalan</button>
+                </div>
+                <div id="chalanWarning" class="empty-state">
+                    <p>Please select a company first</p>
+                </div>
+                <div id="chalanContent" style="display: none;">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Chalan No</th>
+                                    <th>Date</th>
+                                    <th>Party</th>
+                                    <th>Shade</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chalanTable">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No chalans created</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ BILLING ============ -->
+        <div id="billing" class="content-section">
+            <div class="card">
+                <div class="card-title">
+                    <span>Billing</span>
+                    <button class="btn btn-primary btn-sm" onclick="openBillingModal()">➕ Create Bill</button>
+                </div>
+                <div id="billingWarning" class="empty-state">
+                    <p>Please select a company first</p>
+                </div>
+                <div id="billingContent" style="display: none;">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bill No</th>
+                                    <th>Date</th>
+                                    <th>Party</th>
+                                    <th>Subtotal</th>
+                                    <th>Tax</th>
+                                    <th>Grand Total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="billsTable">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No bills created</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ REPORTS ============ -->
+        <div id="reports" class="content-section">
+            <div class="card">
+                <div class="card-title">Reports & Analytics</div>
+                <div id="reportsWarning" class="empty-state">
+                    <p>Please select a company first</p>
+                </div>
+                <div id="reportsContent" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Report Type</label>
+                            <select id="reportType" onchange="generateReport()">
+                                <option value="sales">Sales Report</option>
+                                <option value="party">Party-wise Sales</option>
+                                <option value="stock">Stock Summary</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>From Date</label>
+                            <input type="date" id="reportFromDate">
+                        </div>
+                        <div class="form-group">
+                            <label>To Date</label>
+                            <input type="date" id="reportToDate">
+                        </div>
+                    </div>
+                    <button class="btn btn-success" onclick="generateReport()">📊 Generate Report</button>
+                    <button class="btn btn-secondary" onclick="downloadReportCSV()">📥 Download CSV</button>
+                    <div class="card mt-2">
+                        <div id="reportContent">
+                            <div class="empty-state">
+                                <p>Select report type and click Generate</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ SETTINGS ============ -->
+        <div id="settings" class="content-section">
+            <div class="card">
+                <div class="card-title">Chalan & Bill Settings</div>
+                <div id="settingsWarning" class="empty-state">
+                    <p>Please select a company first</p>
+                </div>
+                <div id="settingsContent" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Chalan Starting Number</label>
+                            <input type="number" id="chalanStartNo" placeholder="e.g., 1001">
+                        </div>
+                        <div class="form-group">
+                            <label>Bill Starting Number</label>
+                            <input type="number" id="billStartNo" placeholder="e.g., 2001">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Default Low Stock Level</label>
+                            <input type="number" id="defaultLowStock" value="100">
+                        </div>
+                        <div class="form-group">
+                            <label>Default Unit</label>
+                            <select id="defaultUnit">
+                                <option value="KG">KG</option>
+                                <option value="Meter">Meter</option>
+                                <option value="Piece">Piece</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Data Management</div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="clearCompanyData()">🗑️ Clear Company Data</button>
+                    <button class="btn btn-success" onclick="backupData()">💾 Backup Data</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============ MODALS ============ -->
+
+    <!-- Company Modal -->
+    <div id="companyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Add New Company</span>
+                <button class="modal-close" onclick="closeModal('companyModal')">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Company Name *</label>
+                <input type="text" id="companyName" placeholder="Enter company name">
+            </div>
+            <div class="form-group">
+                <label>GST Number</label>
+                <input type="text" id="companyGST" placeholder="Enter GST number">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="companyPhone" placeholder="Enter phone">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="companyEmail" placeholder="Enter email">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <textarea id="companyAddress" placeholder="Enter address"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>CGST %</label>
+                    <input type="number" id="companyCGST" value="9" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>SGST %</label>
+                    <input type="number" id="companySGST" value="9" step="0.01">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('companyModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveCompany()">Save Company</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Party Modal -->
+    <div id="partyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Add New Party</span>
+                <button class="modal-close" onclick="closeModal('partyModal')">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Party Name *</label>
+                <input type="text" id="partyName" placeholder="Enter party name">
+            </div>
+            <div class="form-group">
+                <label>Contact Person</label>
+                <input type="text" id="partyContact" placeholder="Enter contact person">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="partyPhone" placeholder="Enter phone">
+                </div>
+                <div class="form-group">
+                    <label>GST Number</label>
+                    <input type="text" id="partyGST" placeholder="Enter GST">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <textarea id="partyAddress" placeholder="Enter address"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Party Type</label>
+                <select id="partyType">
+                    <option value="GST">GST Registered</option>
+                    <option value="Non-GST">Non-GST</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('partyModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveParty()">Save Party</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Modal -->
+    <div id="stockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Add Stock Item</span>
+                <button class="modal-close" onclick="closeModal('stockModal')">✕</button>
+            </div>
+            <div class="form-group">
+                <label>Shade Name *</label>
+                <input type="text" id="stockShadeName" placeholder="Enter shade name">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Quantity *</label>
+                    <input type="number" id="stockQuantity" placeholder="Enter quantity" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Unit</label>
+                    <select id="stockUnit">
+                        <option value="KG">KG</option>
+                        <option value="Meter">Meter</option>
+                        <option value="Piece">Piece</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Low Stock Level</label>
+                <input type="number" id="stockLowLevel" placeholder="Enter low stock level" step="0.01">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('stockModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveStock()">Save Stock</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chalan Modal -->
+    <div id="chalanModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Create Chalan</span>
+                <button class="modal-close" onclick="closeModal('chalanModal')">✕</button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Chalan Number *</label>
+                    <input type="number" id="chalanNo" placeholder="Enter chalan number">
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="chalanDate">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Party *</label>
+                <select id="chalanParty">
+                    <option value="">Select party</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Shade Name *</label>
+                <input type="text" id="chalanShade" placeholder="Enter shade name">
+            </div>
+            <div class="form-group">
+                <label>Quantity *</label>
+                <input type="number" id="chalanQuantity" placeholder="Enter quantity" step="0.01">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('chalanModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveChalan()">Create Chalan</button>
+                <button class="btn btn-success" onclick="saveChalanAndPrint()">Create & Print</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Modal -->
+    <div id="billingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Create Bill</span>
+                <button class="modal-close" onclick="closeModal('billingModal')">✕</button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Bill Number *</label>
+                    <input type="number" id="billNo" placeholder="Enter bill number">
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="billDate">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Party *</label>
+                <select id="billParty" onchange="loadPendingChalans()">
+                    <option value="">Select party</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select Chalans</label>
+                <div id="pendingChalansList" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem;">
+                    <p class="text-muted text-center">Select a party first</p>
+                </div>
+            </div>
+            <div id="billItemsContainer"></div>
+            <div id="billSummary" style="background: var(--light); padding: 1rem; border-radius: 6px; margin: 1rem 0;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div>
+                        <p class="text-muted font-sm">Subtotal</p>
+                        <p class="font-bold" id="billSubtotal">₹ 0</p>
+                    </div>
+                    <div>
+                        <p class="text-muted font-sm">Tax (18%)</p>
+                        <p class="font-bold" id="billTax">₹ 0</p>
+                    </div>
+                    <div style="grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem;">
+                        <p class="text-muted font-sm">Grand Total</p>
+                        <p class="font-bold" style="font-size: 18px; color: var(--primary);" id="billGrandTotal">₹ 0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('billingModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveBill()">Create Bill</button>
+                <button class="btn btn-success" onclick="saveBillAndPrint()">Create & Print</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ JAVASCRIPT ============ -->
+    <script>
+        // ============ DATA STRUCTURE ============
+        const app = {
+            companies: [],
+            currentCompanyId: null
+        };
+
+        // ============ INITIALIZATION ============
+        window.addEventListener('load', () => {
+            loadData();
+            initializeDateFields();
+            populateCompanySelect();
+            updateDashboard();
+        });
+
+        // ============ LOCAL STORAGE ============
+        function saveData() {
+            localStorage.setItem('dyeingERP', JSON.stringify(app));
+        }
+
+        function loadData() {
+            const stored = localStorage.getItem('dyeingERP');
+            if (stored) {
+                Object.assign(app, JSON.parse(stored));
+            }
+        }
+
+        // ============ COMPANY MANAGEMENT ============
+        function getCurrentCompany() {
+            return app.companies.find(c => c.id === app.currentCompanyId);
+        }
+
+        function switchCompany() {
+            const select = document.getElementById('companySelect');
+            app.currentCompanyId = select.value;
+            saveData();
+            updateAllTabs();
+            updateDashboard();
+        }
+
+        function openCompanyModal() {
+            document.getElementById('companyName').value = '';
+            document.getElementById('companyGST').value = '';
+            document.getElementById('companyPhone').value = '';
+            document.getElementById('companyEmail').value = '';
+            document.getElementById('companyAddress').value = '';
+            document.getElementById('companyCGST').value = '9';
+            document.getElementById('companySGST').value = '9';
+            openModal('companyModal');
+        }
+
+        function saveCompany() {
+            const name = document.getElementById('companyName').value;
+            if (!name) {
+                alert('❌ Company name is required!');
+                return;
+            }
+
+            const company = {
+                id: Date.now(),
+                name: name,
+                gst: document.getElementById('companyGST').value,
+                phone: document.getElementById('companyPhone').value,
+                email: document.getElementById('companyEmail').value,
+                address: document.getElementById('companyAddress').value,
+                cgst: parseFloat(document.getElementById('companyCGST').value),
+                sgst: parseFloat(document.getElementById('companySGST').value),
+                parties: [],
+                stock: [],
+                chalans: [],
+                bills: [],
+                settings: {
+                    chalanStartNo: 1001,
+                    billStartNo: 2001,
+                    lowStockLevel: 100,
+                    defaultUnit: 'KG'
+                }
+            };
+
+            app.companies.push(company);
+            app.currentCompanyId = company.id;
+            saveData();
+            populateCompanySelect();
+            updateAllTabs();
+            closeModal('companyModal');
+            alert('✅ Company added successfully!');
+        }
+
+        function populateCompanySelect() {
+            const select = document.getElementById('companySelect');
+            select.innerHTML = '<option value="">Select Company</option>' +
+                app.companies.map(c => `<option value="${c.id}" ${c.id === app.currentCompanyId ? 'selected' : ''}>${c.name}</option>`).join('');
+            updateCompaniesList();
+        }
+
+        function updateCompaniesList() {
+            const container = document.getElementById('companiesList');
+            if (app.companies.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No companies added yet</p></div>';
+                return;
+            }
+            container.innerHTML = app.companies.map(company => `
+                <div class="company-card ${company.id === app.currentCompanyId ? 'active' : ''}" onclick="switchCompanyCard(${company.id})">
+                    <div class="company-name">${company.name}</div>
+                    <div class="company-info">GST: ${company.gst || 'N/A'} | Phone: ${company.phone || 'N/A'}</div>
+                    <div class="company-info">Parties: ${company.parties.length} | Chalans: ${company.chalans.length} | Bills: ${company.bills.length}</div>
+                    <button class="btn btn-danger btn-sm mt-2" onclick="deleteCompany(event, ${company.id})">🗑️ Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function switchCompanyCard(id) {
+            app.currentCompanyId = id;
+            saveData();
+            populateCompanySelect();
+            updateAllTabs();
+            updateDashboard();
+        }
+
+        function deleteCompany(event, id) {
+            event.stopPropagation();
+            if (confirm('⚠️ Are you sure? This will delete all company data!')) {
+                app.companies = app.companies.filter(c => c.id !== id);
+                if (app.currentCompanyId === id) {
+                    app.currentCompanyId = null;
+                }
+                saveData();
+                populateCompanySelect();
+                updateAllTabs();
+            }
+        }
+
+        // ============ UI FUNCTIONS ============
+        function switchTab(tabName) {
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function initializeDateFields() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('chalanDate').value = today;
+            document.getElementById('billDate').value = today;
+            document.getElementById('reportFromDate').value = new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0];
+            document.getElementById('reportToDate').value = today;
+        }
+
+        function updateAllTabs() {
+            const company = getCurrentCompany();
+            const hasCompany = !!company;
+
+            // Update visibility
+            ['partyWarning', 'partyContent'].forEach(id => {
+                document.getElementById(id).style.display = hasCompany ? (id === 'partyContent' ? 'block' : 'none') : (id === 'partyWarning' ? 'block' : 'none');
+            });
+            ['stockWarning', 'stockContent'].forEach(id => {
+                document.getElementById(id).style.display = hasCompany ? (id === 'stockContent' ? 'block' : 'none') : (id === 'stockWarning' ? 'block' : 'none');
+            });
+            ['chalanWarning', 'chalanContent'].forEach(id => {
+                document.getElementById(id).style.display = hasCompany ? (id === 'chalanContent' ? 'block' : 'none') : (id === 'chalanWarning' ? 'block' : 'none');
+            });
+            ['billingWarning', 'billingContent'].forEach(id => {
+                document.getElementById(id).style.display = hasCompany ? (id === 'billingContent' ? 'block' : 'none') : (id === 'billingWarning' ? 'block' : 'none');
+            });
+            ['reportsWarning', 'reportsContent'].forEach(id => {
+                document.getElementById(id).style.display = hasCompany ? (id === 'reportsContent' ? 'block' : 'none') : (id === 'reportsWarning' ? 'block' : 'none');
+            });
+            ['settingsWarning', 'settingsContent'].forEach(id => {
+                document.getElementById(id).style.display = hasCompany ? (id === 'settingsContent' ? 'block' : 'none') : (id === 'settingsWarning' ? 'block' : 'none');
+            });
+            ['companyNotSelected', 'dashboardContent'].forEach(id => {
+                document.getElementById(id).style.display = hasCompany ? (id === 'dashboardContent' ? 'block' : 'none') : (id === 'companyNotSelected' ? 'block' : 'none');
+            });
+
+            if (hasCompany) {
+                updatePartiesTable();
+                updateStockTable();
+                updateChalanTable();
+                updateBillsTable();
+                populatePartySelects();
+                loadSettings();
+            }
+        }
+
+        // ============ PARTY MANAGEMENT ============
+        function openPartyModal() {
+            if (!getCurrentCompany()) {
+                alert('❌ Please select a company first!');
+                return;
+            }
+            document.getElementById('partyName').value = '';
+            document.getElementById('partyContact').value = '';
+            document.getElementById('partyPhone').value = '';
+            document.getElementById('partyGST').value = '';
+            document.getElementById('partyAddress').value = '';
+            openModal('partyModal');
+        }
+
+        function saveParty() {
+            const company = getCurrentCompany();
+            const name = document.getElementById('partyName').value;
+            if (!name) {
+                alert('❌ Party name is required!');
+                return;
+            }
+            company.parties.push({
+                id: Date.now(),
+                name: name,
+                contact: document.getElementById('partyContact').value,
+                phone: document.getElementById('partyPhone').value,
+                gst: document.getElementById('partyGST').value,
+                address: document.getElementById('partyAddress').value,
+                type: document.getElementById('partyType').value
+            });
+            saveData();
+            updatePartiesTable();
+            populatePartySelects();
+            closeModal('partyModal');
+            alert('✅ Party added!');
+        }
+
+        function updatePartiesTable() {
+            const company = getCurrentCompany();
+            const tbody = document.getElementById('partiesTable');
+            if (!company || company.parties.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No parties added</td></tr>';
+                return;
+            }
+            tbody.innerHTML = company.parties.map(party => `
+                <tr>
+                    <td>${party.name}</td>
+                    <td>${party.contact || '-'}</td>
+                    <td>${party.phone || '-'}</td>
+                    <td>${party.gst || '-'}</td>
+                    <td><span class="badge badge-success">${party.type}</span></td>
+                    <td><button class="btn btn-danger btn-sm" onclick="deleteParty(${party.id})">🗑️</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteParty(id) {
+            const company = getCurrentCompany();
+            if (confirm('Are you sure?')) {
+                company.parties = company.parties.filter(p => p.id !== id);
+                saveData();
+                updatePartiesTable();
+                populatePartySelects();
+            }
+        }
+
+        function populatePartySelects() {
+            const company = getCurrentCompany();
+            const selects = ['chalanParty', 'billParty'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (company) {
+                    select.innerHTML = '<option value="">Select party</option>' +
+                        company.parties.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                }
+            });
+        }
+
+        // ============ STOCK MANAGEMENT ============
+        function openStockModal() {
+            if (!getCurrentCompany()) {
+                alert('❌ Please select a company first!');
+                return;
+            }
+            const company = getCurrentCompany();
+            document.getElementById('stockShadeName').value = '';
+            document.getElementById('stockQuantity').value = '';
+            document.getElementById('stockUnit').value = company.settings.defaultUnit;
+            document.getElementById('stockLowLevel').value = company.settings.lowStockLevel;
+            openModal('stockModal');
+        }
+
+        function saveStock() {
+            const company = getCurrentCompany();
+            const shade = document.getElementById('stockShadeName').value;
+            const qty = parseFloat(document.getElementById('stockQuantity').value);
+            
+            if (!shade || !qty) {
+                alert('❌ All fields are required!');
+                return;
+            }
+
+            company.stock.push({
+                id: Date.now(),
+                shade: shade,
+                quantity: qty,
+                unit: document.getElementById('stockUnit').value,
+                lowLevel: parseFloat(document.getElementById('stockLowLevel').value)
+            });
+            saveData();
+            updateStockTable();
+            closeModal('stockModal');
+            alert('✅ Stock added!');
+        }
+
+        function updateStockTable() {
+            const company = getCurrentCompany();
+            const tbody = document.getElementById('stockTable');
+            if (!company || company.stock.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No stock items</td></tr>';
+                return;
+            }
+            tbody.innerHTML = company.stock.map(item => {
+                const status = item.quantity <= item.lowLevel ? '⚠️ Low' : '✅ OK';
+                const statusClass = item.quantity <= item.lowLevel ? 'badge-warning' : 'badge-success';
+                return `
+                    <tr>
+                        <td>${item.shade}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.unit}</td>
+                        <td>${item.lowLevel}</td>
+                        <td><span class="badge ${statusClass}">${status}</span></td>
+                        <td><button class="btn btn-danger btn-sm" onclick="deleteStock(${item.id})">🗑️</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteStock(id) {
+            const company = getCurrentCompany();
+            if (confirm('Are you sure?')) {
+                company.stock = company.stock.filter(s => s.id !== id);
+                saveData();
+                updateStockTable();
+            }
+        }
+
+        // ============ CHALAN MANAGEMENT ============
+        function openChalanModal() {
+            if (!getCurrentCompany()) {
+                alert('❌ Please select a company first!');
+                return;
+            }
+            const company = getCurrentCompany();
+            const nextNo = company.settings.chalanStartNo + company.chalans.length;
+            document.getElementById('chalanNo').value = nextNo;
+            document.getElementById('chalanDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('chalanParty').value = '';
+            document.getElementById('chalanShade').value = '';
+            document.getElementById('chalanQuantity').value = '';
+            openModal('chalanModal');
+        }
+
+        function saveChalan() {
+            const company = getCurrentCompany();
+            const partyId = document.getElementById('chalanParty').value;
+            const chalanNo = parseInt(document.getElementById('chalanNo').value);
+            const shade = document.getElementById('chalanShade').value;
+            const qty = parseFloat(document.getElementById('chalanQuantity').value);
+
+            if (!partyId || !chalanNo || !shade || !qty) {
+                alert('❌ All fields are required!');
+                return;
+            }
+
+            const party = company.parties.find(p => p.id == partyId);
+            company.chalans.push({
+                id: Date.now(),
+                chalanNo: chalanNo,
+                date: document.getElementById('chalanDate').value,
+                partyId: partyId,
+                partyName: party.name,
+                shade: shade,
+                quantity: qty,
+                status: 'Pending'
+            });
+            saveData();
+            updateChalanTable();
+            closeModal('chalanModal');
+            alert('✅ Chalan created!');
+        }
+
+        function saveChalanAndPrint() {
+            saveChalan();
+            const company = getCurrentCompany();
+            const lastChalan = company.chalans[company.chalans.length - 1];
+            printChalan(lastChalan, company);
+        }
+
+        function updateChalanTable() {
+            const company = getCurrentCompany();
+            const tbody = document.getElementById('chalanTable');
+            if (!company || company.chalans.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No chalans</td></tr>';
+                return;
+            }
+            tbody.innerHTML = company.chalans.map(chalan => `
+                <tr>
+                    <td><strong>${chalan.chalanNo}</strong></td>
+                    <td>${chalan.date}</td>
+                    <td>${chalan.partyName}</td>
+                    <td>${chalan.shade}</td>
+                    <td>${chalan.quantity}</td>
+                    <td><span class="badge ${chalan.status === 'Pending' ? 'badge-warning' : 'badge-success'}">${chalan.status}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="printChalan(${JSON.stringify(chalan).replace(/"/g, '&quot;')}, ${JSON.stringify(getCurrentCompany()).replace(/"/g, '&quot;')})">🖨️</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteChalan(${chalan.id})">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteChalan(id) {
+            const company = getCurrentCompany();
+            if (confirm('Are you sure?')) {
+                company.chalans = company.chalans.filter(c => c.id !== id);
+                saveData();
+                updateChalanTable();
+            }
+        }
+
+        function printChalan(chalan, company) {
+            const printWindow = window.open('', '', 'width=800,height=600');
+            const html = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .header { text-align: center; border-bottom: 3px solid #1e40af; padding-bottom: 20px; margin-bottom: 30px; }
+                        .header h1 { margin: 0; color: #1e40af; }
+                        .header p { margin: 5px 0; color: #666; font-size: 12px; }
+                        .content { margin: 20px 0; }
+                        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 20px; }
+                        .section-title { font-weight: bold; font-size: 12px; text-transform: uppercase; margin-top: 15px; margin-bottom: 10px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+                        .item { display: grid; grid-template-columns: 1fr 3fr 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 12px; }
+                        .total { text-align: right; font-weight: bold; font-size: 14px; margin-top: 20px; padding-top: 20px; border-top: 2px solid #1e40af; }
+                        .footer { text-align: center; margin-top: 40px; font-size: 11px; color: #666; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>CHALAN</h1>
+                        <p>${company.name}</p>
+                        <p>${company.address}</p>
+                        <p>GST: ${company.gst} | Phone: ${company.phone}</p>
+                    </div>
+                    <div class="content">
+                        <div class="row">
+                            <div>
+                                <div class="section-title">Chalan Details</div>
+                                <p><strong>Chalan No:</strong> ${chalan.chalanNo}</p>
+                                <p><strong>Date:</strong> ${chalan.date}</p>
+                            </div>
+                            <div>
+                                <div class="section-title">Party Details</div>
+                                <p><strong>Party Name:</strong> ${chalan.partyName}</p>
+                            </div>
+                        </div>
+                        <div class="section-title">Fabric Details</div>
+                        <div class="item">
+                            <strong>Shade Name</strong>
+                            <strong>Quantity</strong>
+                            <strong>Unit</strong>
+                        </div>
+                        <div class="item">
+                            <span>${chalan.shade}</span>
+                            <span>${chalan.quantity}</span>
+                            <span>-</span>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <p>This is a computer-generated chalan. No signature required.</p>
+                        <p>Printed on: ${new Date().toLocaleString()}</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            printWindow.document.write(html);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // ============ BILLING MANAGEMENT ============
+        function openBillingModal() {
+            if (!getCurrentCompany()) {
+                alert('❌ Please select a company first!');
+                return;
+            }
+            const company = getCurrentCompany();
+            const nextNo = company.settings.billStartNo + company.bills.length;
+            document.getElementById('billNo').value = nextNo;
+            document.getElementById('billDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('billParty').value = '';
+            document.getElementById('pendingChalansList').innerHTML = '<p class="text-muted text-center">Select a party first</p>';
+            document.getElementById('billItemsContainer').innerHTML = '';
+            document.getElementById('billSubtotal').textContent = '₹ 0';
+            document.getElementById('billTax').textContent = '₹ 0';
+            document.getElementById('billGrandTotal').textContent = '₹ 0';
+            openModal('billingModal');
+        }
+
+        function loadPendingChalans() {
+            const company = getCurrentCompany();
+            const partyId = document.getElementById('billParty').value;
+            const pending = company.chalans.filter(c => c.partyId == partyId && c.status === 'Pending');
+            const container = document.getElementById('pendingChalansList');
+            
+            if (pending.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">No pending chalans for this party</p>';
+                document.getElementById('billItemsContainer').innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = pending.map(c => `
+                <label style="display: flex; align-items: center; gap: 10px; padding: 8px; cursor: pointer; border-bottom: 1px solid var(--border);">
+                    <input type="checkbox" value="${c.id}" onchange="updateBillItems()">
+                    <span>Chalan #${c.chalanNo} - ${c.shade} - ${c.quantity}</span>
+                </label>
+            `).join('');
+        }
+
+        function updateBillItems() {
+            const company = getCurrentCompany();
+            const checkboxes = document.querySelectorAll('#pendingChalansList input[type="checkbox"]:checked');
+            let html = '';
+            let subtotal = 0;
+
+            checkboxes.forEach(cb => {
+                const chalan = company.chalans.find(c => c.id == cb.value);
+                if (chalan) {
+                    html += `
+                        <div class="card mt-2" style="padding: 1rem;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Chalan #${chalan.chalanNo} - ${chalan.shade}</label>
+                                    <input type="text" value="Qty: ${chalan.quantity}" disabled>
+                                </div>
+                                <div class="form-group">
+                                    <label>Rate (₹/Unit) *</label>
+                                    <input type="number" class="billRate" data-chalan-id="${chalan.id}" step="0.01" onchange="calculateBillTotal()">
+                                </div>
+                                <div class="form-group">
+                                    <label>Amount (₹)</label>
+                                    <input type="number" class="billAmount" data-chalan-id="${chalan.id}" disabled step="0.01">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            document.getElementById('billItemsContainer').innerHTML = html;
+            calculateBillTotal();
+        }
+
+        function calculateBillTotal() {
+            const company = getCurrentCompany();
+            let subtotal = 0;
+
+            document.querySelectorAll('.billRate').forEach(input => {
+                const chalanId = input.getAttribute('data-chalan-id');
+                const chalan = company.chalans.find(c => c.id == chalanId);
+                const rate = parseFloat(input.value) || 0;
+                const amount = chalan.quantity * rate;
+                
+                document.querySelector(`.billAmount[data-chalan-id="${chalanId}"]`).value = amount.toFixed(2);
+                subtotal += amount;
+            });
+
+            const tax = subtotal * 0.18;
+            const grandTotal = subtotal + tax;
+            
+            document.getElementById('billSubtotal').textContent = '₹ ' + subtotal.toFixed(2);
+            document.getElementById('billTax').textContent = '₹ ' + tax.toFixed(2);
+            document.getElementById('billGrandTotal').textContent = '₹ ' + grandTotal.toFixed(2);
+        }
+
+        function saveBill() {
+            const company = getCurrentCompany();
+            const partyId = document.getElementById('billParty').value;
+            const billNo = parseInt(document.getElementById('billNo').value);
+
+            if (!partyId) {
+                alert('❌ Please select a party!');
+                return;
+            }
+
+            const checkboxes = document.querySelectorAll('#pendingChalansList input[type="checkbox"]:checked');
+            if (checkboxes.length === 0) {
+                alert('❌ Please select at least one chalan!');
+                return;
+            }
+
+            let subtotal = 0;
+            const chalanIds = [];
+            const billItems = [];
+
+            checkboxes.forEach(cb => {
+                const chalanId = cb.value;
+                const chalan = company.chalans.find(c => c.id == chalanId);
+                const rate = parseFloat(document.querySelector(`.billRate[data-chalan-id="${chalanId}"]`).value);
+                const amount = parseFloat(document.querySelector(`.billAmount[data-chalan-id="${chalanId}"]`).value);
+
+                if (!rate) {
+                    alert('❌ Please enter rate for all chalans!');
+                    throw new Error('Missing rate');
+                }
+
+                chalanIds.push(chalanId);
+                billItems.push({ chalanNo: chalan.chalanNo, shade: chalan.shade, quantity: chalan.quantity, rate, amount });
+                subtotal += amount;
+            });
+
+            const tax = subtotal * 0.18;
+            const grandTotal = subtotal + tax;
+            const party = company.parties.find(p => p.id == partyId);
+
+            company.bills.push({
+                id: Date.now(),
+                billNo: billNo,
+                date: document.getElementById('billDate').value,
+                partyId: partyId,
+                partyName: party.name,
+                chalanIds: chalanIds,
+                items: billItems,
+                subtotal: subtotal,
+                tax: tax,
+                grandTotal: grandTotal
+            });
+
+            chalanIds.forEach(cid => {
+                const chalan = company.chalans.find(c => c.id === cid);
+                if (chalan) chalan.status = 'Billed';
+            });
+
+            saveData();
+            updateBillsTable();
+            updateChalanTable();
+            closeModal('billingModal');
+            alert('✅ Bill created!');
+        }
+
+        function saveBillAndPrint() {
+            saveBill();
+            const company = getCurrentCompany();
+            const lastBill = company.bills[company.bills.length - 1];
+            printBill(lastBill, company);
+        }
+
+        function updateBillsTable() {
+            const company = getCurrentCompany();
+            const tbody = document.getElementById('billsTable');
+            if (!company || company.bills.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No bills</td></tr>';
+                return;
+            }
+            tbody.innerHTML = company.bills.map(bill => `
+                <tr>
+                    <td><strong>${bill.billNo}</strong></td>
+                    <td>${bill.date}</td>
+                    <td>${bill.partyName}</td>
+                    <td>₹ ${bill.subtotal.toFixed(2)}</td>
+                    <td>₹ ${bill.tax.toFixed(2)}</td>
+                    <td>₹ ${bill.grandTotal.toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="printBill(${JSON.stringify(bill).replace(/"/g, '&quot;')}, ${JSON.stringify(company).replace(/"/g, '&quot;')})">🖨️</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteBill(${bill.id})">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteBill(id) {
+            const company = getCurrentCompany();
+            if (confirm('Are you sure?')) {
+                const bill = company.bills.find(b => b.id === id);
+                if (bill) {
+                    bill.chalanIds.forEach(cid => {
+                        const chalan = company.chalans.find(c => c.id === cid);
+                        if (chalan) chalan.status = 'Pending';
+                    });
+                }
+                company.bills = company.bills.filter(b => b.id !== id);
+                saveData();
+                updateBillsTable();
+                updateChalanTable();
+            }
+        }
+
+        function printBill(bill, company) {
+            const printWindow = window.open('', '', 'width=900,height=700');
+            const html = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 30px; background: white; }
+                        .invoice-container { max-width: 800px; margin: 0 auto; }
+                        .header { text-align: center; border-bottom: 3px solid #1e40af; padding-bottom: 20px; margin-bottom: 30px; }
+                        .header h1 { margin: 0; color: #1e40af; font-size: 28px; }
+                        .header p { margin: 5px 0; color: #666; font-size: 12px; }
+                        .invoice-details { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+                        .detail-section { }
+                        .detail-label { font-weight: bold; font-size: 11px; text-transform: uppercase; color: #1e40af; margin-bottom: 5px; }
+                        .detail-value { font-size: 13px; margin-bottom: 3px; }
+                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        thead { background: #f0f0f0; }
+                        th { padding: 10px; text-align: left; font-weight: bold; font-size: 12px; border-bottom: 2px solid #1e40af; }
+                        td { padding: 10px; border-bottom: 1px solid #ddd; font-size: 12px; }
+                        .summary { margin-top: 20px; text-align: right; }
+                        .summary-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 8px; }
+                        .summary-label { text-align: right; }
+                        .summary-value { text-align: right; font-weight: bold; }
+                        .total-row { border-top: 2px solid #1e40af; padding-top: 10px; margin-top: 10px; font-size: 16px; color: #1e40af; }
+                        .footer { text-align: center; margin-top: 40px; font-size: 11px; color: #666; border-top: 1px solid #ddd; padding-top: 20px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="invoice-container">
+                        <div class="header">
+                            <h1>INVOICE</h1>
+                            <p>${company.name}</p>
+                            <p>${company.address}</p>
+                            <p>GST: ${company.gst} | Phone: ${company.phone}</p>
+                        </div>
+                        <div class="invoice-details">
+                            <div>
+                                <div class="detail-label">Invoice Details</div>
+                                <div class="detail-value"><strong>Invoice No:</strong> ${bill.billNo}</div>
+                                <div class="detail-value"><strong>Date:</strong> ${bill.date}</div>
+                            </div>
+                            <div>
+                                <div class="detail-label">Bill To</div>
+                                <div class="detail-value"><strong>${bill.partyName}</strong></div>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Chalan No</th>
+                                    <th>Shade</th>
+                                    <th>Qty</th>
+                                    <th>Rate</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${bill.items.map(item => `
+                                    <tr>
+                                        <td>${item.chalanNo}</td>
+                                        <td>${item.shade}</td>
+                                        <td>${item.quantity}</td>
+                                        <td>₹ ${item.rate.toFixed(2)}</td>
+                                        <td>₹ ${item.amount.toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        <div class="summary">
+                            <div class="summary-row">
+                                <div class="summary-label">Subtotal:</div>
+                                <div class="summary-value">₹ ${bill.subtotal.toFixed(2)}</div>
+                            </div>
+                            <div class="summary-row">
+                                <div class="summary-label">CGST (${company.cgst}%):</div>
+                                <div class="summary-value">₹ ${(bill.tax / 2).toFixed(2)}</div>
+                            </div>
+                            <div class="summary-row">
+                                <div class="summary-label">SGST (${company.sgst}%):</div>
+                                <div class="summary-value">₹ ${(bill.tax / 2).toFixed(2)}</div>
+                            </div>
+                            <div class="summary-row total-row">
+                                <div class="summary-label">GRAND TOTAL:</div>
+                                <div class="summary-value">₹ ${bill.grandTotal.toFixed(2)}</div>
+                            </div>
+                        </div>
+                        <div class="footer">
+                            <p>Thank you for your business!</p>
+                            <p>Printed on: ${new Date().toLocaleString()}</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            printWindow.document.write(html);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // ============ REPORTS ============
+        function generateReport() {
+            const company = getCurrentCompany();
+            if (!company) return;
+
+            const type = document.getElementById('reportType').value;
+            const fromDate = document.getElementById('reportFromDate').value;
+            const toDate = document.getElementById('reportToDate').value;
+            const content = document.getElementById('reportContent');
+
+            if (type === 'sales') {
+                const filtered = company.bills.filter(b => b.date >= fromDate && b.date <= toDate);
+                const total = filtered.reduce((sum, b) => sum + b.grandTotal, 0);
+                const totalTax = filtered.reduce((sum, b) => sum + b.tax, 0);
+
+                content.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-label">Total Sales</div>
+                            <div class="stat-value">₹ ${total.toFixed(2)}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Total Tax</div>
+                            <div class="stat-value">₹ ${totalTax.toFixed(2)}</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Bills Count</div>
+                            <div class="stat-value">${filtered.length}</div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bill No</th>
+                                    <th>Date</th>
+                                    <th>Party</th>
+                                    <th>Subtotal</th>
+                                    <th>Tax</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filtered.length === 0 ? '<tr><td colspan="6" class="text-center">No bills found</td></tr>' : 
+                                filtered.map(b => `
+                                    <tr>
+                                        <td>${b.billNo}</td>
+                                        <td>${b.date}</td>
+                                        <td>${b.partyName}</td>
+                                        <td>₹ ${b.subtotal.toFixed(2)}</td>
+                                        <td>₹ ${b.tax.toFixed(2)}</td>
+                                        <td>₹ ${b.grandTotal.toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (type === 'party') {
+                const filtered = company.bills.filter(b => b.date >= fromDate && b.date <= toDate);
+                const partyWise = {};
+                filtered.forEach(b => {
+                    if (!partyWise[b.partyName]) {
+                        partyWise[b.partyName] = { count: 0, total: 0 };
+                    }
+                    partyWise[b.partyName].count++;
+                    partyWise[b.partyName].total += b.grandTotal;
+                });
+
+                content.innerHTML = `
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Party Name</th>
+                                    <th>Bills Count</th>
+                                    <th>Total Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${Object.entries(partyWise).length === 0 ? '<tr><td colspan="3" class="text-center">No data</td></tr>' :
+                                Object.entries(partyWise).map(([party, data]) => `
+                                    <tr>
+                                        <td>${party}</td>
+                                        <td>${data.count}</td>
+                                        <td>₹ ${data.total.toFixed(2)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Shade Name</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Low Level</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${company.stock.length === 0 ? '<tr><td colspan="5" class="text-center">No stock items</td></tr>' :
+                                company.stock.map(item => `
+                                    <tr>
+                                        <td>${item.shade}</td>
+                                        <td>${item.quantity}</td>
+                                        <td>${item.unit}</td>
+                                        <td>${item.lowLevel}</td>
+                                        <td><span class="badge ${item.quantity <= item.lowLevel ? 'badge-warning' : 'badge-success'}">
+                                            ${item.quantity <= item.lowLevel ? '⚠️ Low' : '✅ OK'}
+                                        </span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        function downloadReportCSV() {
+            const company = getCurrentCompany();
+            if (!company) return;
+
+            const type = document.getElementById('reportType').value;
+            let csv = '';
+
+            if (type === 'sales') {
+                csv = 'Bill No,Date,Party,Subtotal,Tax,Total\n';
+                company.bills.forEach(b => {
+                    csv += `${b.billNo},${b.date},${b.partyName},${b.subtotal.toFixed(2)},${b.tax.toFixed(2)},${b.grandTotal.toFixed(2)}\n`;
+                });
+            } else if (type === 'party') {
+                csv = 'Party,Bills Count,Total Amount\n';
+                const partyWise = {};
+                company.bills.forEach(b => {
+                    if (!partyWise[b.partyName]) partyWise[b.partyName] = { count: 0, total: 0 };
+                    partyWise[b.partyName].count++;
+                    partyWise[b.partyName].total += b.grandTotal;
+                });
+                Object.entries(partyWise).forEach(([party, data]) => {
+                    csv += `${party},${data.count},${data.total.toFixed(2)}\n`;
+                });
+            } else {
+                csv = 'Shade,Quantity,Unit,Low Level,Status\n';
+                company.stock.forEach(item => {
+                    csv += `${item.shade},${item.quantity},${item.unit},${item.lowLevel},${item.quantity <= item.lowLevel ? 'Low' : 'OK'}\n`;
+                });
+            }
+
+            const link = document.createElement('a');
+            link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+            link.download = `${type}-report-${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        // ============ SETTINGS ============
+        function loadSettings() {
+            const company = getCurrentCompany();
+            if (company) {
+                document.getElementById('chalanStartNo').value = company.settings.chalanStartNo;
+                document.getElementById('billStartNo').value = company.settings.billStartNo;
+                document.getElementById('defaultLowStock').value = company.settings.lowStockLevel;
+                document.getElementById('defaultUnit').value = company.settings.defaultUnit;
+            }
+        }
+
+        function saveSettings() {
+            const company = getCurrentCompany();
+            if (company) {
+                company.settings.chalanStartNo = parseInt(document.getElementById('chalanStartNo').value);
+                company.settings.billStartNo = parseInt(document.getElementById('billStartNo').value);
+                company.settings.lowStockLevel = parseFloat(document.getElementById('defaultLowStock').value);
+                company.settings.defaultUnit = document.getElementById('defaultUnit').value;
+                saveData();
+                alert('✅ Settings saved!');
+            }
+        }
+
+        function clearCompanyData() {
+            const company = getCurrentCompany();
+            if (company && confirm('⚠️ Are you sure? This will delete all company data!')) {
+                company.parties = [];
+                company.stock = [];
+                company.chalans = [];
+                company.bills = [];
+                saveData();
+                updateAllTabs();
+                alert('✅ Company data cleared!');
+            }
+        }
+
+        // ============ DATA MANAGEMENT ============
+        function exportData() {
+            const dataStr = JSON.stringify(app, null, 2);
+            const link = document.createElement('a');
+            link.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            link.download = `dyeing-erp-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const imported = JSON.parse(event.target.result);
+                        Object.assign(app, imported);
+                        saveData();
+                        location.reload();
+                    } catch (err) {
+                        alert('❌ Error importing data!');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function backupData() {
+            exportData();
+        }
+
+        // ============ DASHBOARD UPDATE ============
+        function updateDashboard() {
+            const company = getCurrentCompany();
+            if (!company) return;
+
+            const today = new Date().toISOString().split('T')[0];
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+
+            const totalStockValue = company.stock.reduce((sum, item) => sum + (item.quantity * 100), 0);
+            const todayBilling = company.bills
+                .filter(b => b.date === today)
+                .reduce((sum, b) => sum + b.grandTotal, 0);
+            const monthlyRevenue = company.bills
+                .filter(b => {
+                    const billDate = new Date(b.date);
+                    return billDate.getMonth() === currentMonth && billDate.getFullYear() === currentYear;
+                })
+                .reduce((sum, b) => sum + b.grandTotal, 0);
+            const lowStockCount = company.stock.filter(item => item.quantity <= item.lowLevel).length;
+
+            document.getElementById('totalStockValue').textContent = '₹ ' + totalStockValue.toFixed(2);
+            document.getElementById('todayBilling').textContent = '₹ ' + todayBilling.toFixed(2);
+            document.getElementById('monthlyRevenue').textContent = '₹ ' + monthlyRevenue.toFixed(2);
+            document.getElementById('lowStockCount').textContent = lowStockCount;
+
+            const allTransactions = [
+                ...company.chalans.map(c => ({ type: 'Chalan', ref: c.chalanNo, party: c.partyName, amount: 0, date: c.date, status: c.status })),
+                ...company.bills.map(b => ({ type: 'Bill', ref: b.billNo, party: b.partyName, amount: b.grandTotal, date: b.date, status: 'Completed' }))
+            ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
+
+            const tbody = document.getElementById('recentTransactions');
+            if (allTransactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No transactions yet</td></tr>';
+            } else {
+                tbody.innerHTML = allTransactions.map(t => `
+                    <tr>
+                        <td><strong>${t.type}</strong></td>
+                        <td>#${t.ref}</td>
+                        <td>${t.party}</td>
+                        <td>₹ ${t.amount.toFixed(2)}</td>
+                        <td>${t.date}</td>
+                        <td><span class="badge ${t.status === 'Pending' ? 'badge-warning' : 'badge-success'}">${t.status}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // ============ INITIAL LOAD ============
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAllTabs();
+        });
+    </script>
+</body>
+</html>
